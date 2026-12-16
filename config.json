@@ -76,6 +76,11 @@
         "client_error": 86400000
       }
     },
+    "sessionPins": {
+      "enabled": true,
+      "maxEntries": 10000,
+      "idleTtlMs": 1800000
+    },
     "privacy": {
       "showProviderPolicy": true
     }
