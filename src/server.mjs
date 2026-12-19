@@ -6,8 +6,12 @@
 import { createServer } from "node:http";
 import { FreeRouter } from "./engine.mjs";
 import { GOOD_FINISH_REASONS } from "./classify.mjs";
+import { parseSessionId } from "./pins.mjs";
 
 const MAX_BODY = 20 * 1024 * 1024;
+// Pinned-model retry policy (contract Liyuk/dsh-quota-router#1): one retry on
+// transient classes only. 429 is deliberately absent — never re-hit a rate-limited pin.
+const PIN_TRANSIENT_TYPES = new Set(["server_error", "timeout"]);
 
 function deriveTask(body) {
   const messages = body.messages || [];
@@ -181,8 +185,48 @@ export function createRouterServer(router, adapters) {
     const maxAttempts = router.config.fallback.enabled ? Math.max(1, router.config.fallback.maxDepth || 4) : 1;
     let attempts = 0;
 
-    for (attempts = 0; attempts < maxAttempts; attempts++) {
-      const sel = router.select(task, { exclude: tried, allowExploration: attempts === 0 });
+    // --- Opt-in session pin (x-free-router-session). Without the header this whole
+    // block is skipped and behaviour is the legacy path, unchanged. ---
+    const sessionId = router.config.sessionPins.enabled === false ? null : parseSessionId(req.headers["x-free-router-session"]);
+    const pin = sessionId ? router.pins.get(sessionId) : null; // snapshot at request start; its version guards stale writes
+    let servedBy = null;
+    if (sessionId) {
+      res.setHeader("x-free-router-pinned", "false");
+      if (pin) {
+        const psel = router.selectPinned(task, pin, { exclude: tried });
+        const pAdapter = psel.ok ? byId.get(psel.candidate.provider) : null;
+        if (pAdapter) {
+          const cand = psel.candidate;
+          tried.add(router.modelKey(cand.provider, cand.model));
+          res.setHeader("x-free-router-explored", "false"); // pinned requests never explore
+          res.setHeader("x-free-router-pinned", "true");
+          let out = await attempt(pAdapter, cand, body, task, res, req.signal, routeModel, isStream);
+          router.recordOutcome(cand.provider, cand.model, toRecordOutcome(out, task, false));
+          attempts++;
+          // Contract: transient (5xx / timeout) -> exactly one retry on the SAME pinned
+          // model, without re-ranking (a second strike would otherwise cool it down and
+          // turn "retry once" into "never retry"), and only within the attempt budget.
+          // 429 and every other failure class fall through immediately.
+          if (out.kind === "retry" && PIN_TRANSIENT_TYPES.has(out.type) && attempts < maxAttempts) {
+            out = await attempt(pAdapter, cand, body, task, res, req.signal, routeModel, isStream);
+            router.recordOutcome(cand.provider, cand.model, toRecordOutcome(out, task, false));
+            attempts++;
+          }
+          if (out.kind === "done") {
+            if (out.type === "success") router.pins.touch(sessionId);
+            return; // "done" already wrote the response
+          }
+          lastOutcome = out;
+          res.setHeader("x-free-router-pinned", "false"); // served by pin failed -> normal ranking
+        }
+      }
+    }
+
+    for (; attempts < maxAttempts; attempts++) {
+      // Any request carrying a session id is pinned traffic (even before its first pin
+      // exists): it must not explore on turn 1, or a sticky session would start on an
+      // exploration pick. Only header-less requests keep the legacy first-attempt exploration.
+      const sel = router.select(task, { exclude: tried, allowExploration: attempts === 0 && !sessionId });
       // Exploration only happens on the first attempt; the header records it once.
       if (attempts === 0) res.setHeader("x-free-router-explored", sel.explored ? "true" : "false");
       if (!sel.ok) {
@@ -199,7 +243,7 @@ export function createRouterServer(router, adapters) {
         const outcome2 = await attempt(byId.get(sel2.candidate.provider), sel2.candidate, body, task, res, req.signal, routeModel, isStream);
         tried.add(router.modelKey(sel2.candidate.provider, sel2.candidate.model));
         router.recordOutcome(sel2.candidate.provider, sel2.candidate.model, toRecordOutcome(outcome2, task, false));
-        if (outcome2.kind === "done") { lastOutcome = outcome2; break; }
+        if (outcome2.kind === "done") { lastOutcome = outcome2; servedBy = { provider: sel2.candidate.provider, model: sel2.candidate.model }; break; }
         lastOutcome = outcome2; continue;
       }
 
@@ -210,9 +254,15 @@ export function createRouterServer(router, adapters) {
 
       const out = await attempt(adapter, cand, body, task, res, req.signal, routeModel, isStream);
       router.recordOutcome(cand.provider, cand.model, toRecordOutcome(out, task, sel.explored));
-      if (out.kind === "done") { lastOutcome = out; break; }
+      if (out.kind === "done") { lastOutcome = out; servedBy = { provider: cand.provider, model: cand.model }; break; }
       lastOutcome = out;
       if (attempts > 0) router.stats.fallbacks++;
+    }
+
+    if (sessionId && lastOutcome && lastOutcome.kind === "done" && lastOutcome.type === "success" && servedBy) {
+      // Pin / re-pin only after a successful completion. The version guard rejects a
+      // stale failover that would overwrite a newer pin written by a concurrent request.
+      router.pins.set(sessionId, servedBy.provider, servedBy.model, { ifVersion: pin ? pin.version : 0 });
     }
 
     // Nothing succeeded. If we already started a stream we can't happen here (streams return "done" on 2xx).
@@ -306,6 +356,8 @@ function diagnosticsText(d) {
   L.push("");
   L.push("Provider health:");
   for (const [p, s] of Object.entries(d.providerHealth)) L.push(`  ${p.padEnd(20)} ${s.state}`);
+  L.push("");
+  L.push(`Session pins: ${d.sessionPins.entries}/${d.sessionPins.maxEntries} (idle ttl ${Math.round(d.sessionPins.idleTtlMs / 60000)}m) hits=${d.sessionPins.hits} misses=${d.sessionPins.misses} evictions=${d.sessionPins.evictions}`);
   L.push("");
   L.push("Catalog freshness:");
   for (const [p, fresh] of Object.entries(d.catalogFresh)) L.push(`  ${p.padEnd(20)} ${fresh ? "FRESH" : "STALE"}`);

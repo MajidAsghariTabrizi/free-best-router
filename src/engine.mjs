@@ -7,6 +7,7 @@ import {
   normalizeModel, stealthSimilarity, agenticQuality, contextScore, emptyRuntime,
   RANK_WEIGHTS, GOOD_FINISH_REASONS,
 } from "./classify.mjs";
+import { SessionPins } from "./pins.mjs";
 
 const DEFAULT_CONFIG = {
   policy: { freeOnly: true, paidFallback: false },
@@ -53,6 +54,7 @@ const DEFAULT_CONFIG = {
       client_error: 30 * 60 * 1000,    // 30 min base
     },
   },
+  sessionPins: { enabled: true, maxEntries: 10_000, idleTtlMs: 30 * 60_000 },
   privacy: { showProviderPolicy: true },
   thresholds: { tools: 0.35, vision: 0.30, coding: 0.30, largeContextTokens: 128000 },
   // time-decay penalty weights & halflives (ms)
@@ -91,6 +93,10 @@ export class FreeRouter {
     this.providerHealth = new Map(); // provider id -> {state, cooldownUntil, consecutiveErrors}
     this.lastCatalogRefresh = new Map(); // provider id -> ts
     this.catalogFetching = new Map(); // provider id -> Promise (dedupe)
+    // Session pins (opt-in): deep-merge so a partial config keeps the defaults.
+    const sp = { ...DEFAULT_CONFIG.sessionPins, ...(config.sessionPins || {}) };
+    this.config.sessionPins = sp;
+    this.pins = new SessionPins({ maxEntries: sp.maxEntries, idleTtlMs: sp.idleTtlMs, clock });
     this.stats = { requests: 0, successes: 0, fallbacks: 0, rateLimit: 0, timeouts: 0, fivexx: 0 };
     // Exploration tracking
     this.exploration = {
@@ -329,6 +335,31 @@ export class FreeRouter {
     }
     out.sort((a, b) => b.score - a.score || a.model.id.localeCompare(b.model.id));
     return out;
+  }
+
+  // Session-pin lookup. A pin is honoured only when its model survives the SAME
+  // eligibility filter as every other candidate (free-only, provider health, model
+  // cooldown, task exclusions) — the policy is reused, never duplicated or relaxed.
+  selectPinned(task, pin, { exclude = null } = {}) {
+    const ranked = this.rankCandidates(task, { exclude });
+    const hit = ranked.find((r) => r.model.provider === pin.provider && r.model.id === pin.model);
+    if (!hit) return { ok: false, error: "PIN_INELIGIBLE", reason: this.pinIneligibleReason(pin) };
+    return {
+      ok: true,
+      pinned: true,
+      explored: false,
+      candidate: { provider: hit.model.provider, model: hit.model.id, score: hit.score, modelRecord: hit.model },
+      why: this.explain(hit, ranked),
+      ranked: ranked.slice(0, 10).map((r) => ({ provider: r.model.provider, model: r.model.id, score: r.score })),
+    };
+  }
+
+  pinIneligibleReason(pin) {
+    // Read-only: no hardEligible() here (it mutates counters on expiry).
+    const m = this.models.get(this.modelKey(pin.provider, pin.model));
+    if (!m) return "unknown-model";
+    const s = m.health.state;
+    return s === "cooldown" || s === "unavailable" ? s : "ineligible";
   }
 
   select(task, { exclude = null, allowExploration = true } = {}) {
@@ -585,6 +616,7 @@ export class FreeRouter {
         lastOutcome: this.exploration.lastOutcome,
       },
       fallbackCount: this.stats.fallbacks,
+      sessionPins: { enabled: this.config.sessionPins.enabled !== false, ...this.pins.snapshot() },
       lastCatalogRefresh: Object.fromEntries(this.lastCatalogRefresh),
       catalogFresh: Object.fromEntries([...this.lastCatalogRefresh].map(([p, ts]) => [p, now - ts < (this.config.discovery.ttlHours || 6) * 3600_000])),
     };
