@@ -223,7 +223,10 @@ export function createRouterServer(router, adapters) {
     }
 
     for (; attempts < maxAttempts; attempts++) {
-      const sel = router.select(task, { exclude: tried, allowExploration: attempts === 0 && !pin });
+      // Any request carrying a session id is pinned traffic (even before its first pin
+      // exists): it must not explore on turn 1, or a sticky session would start on an
+      // exploration pick. Only header-less requests keep the legacy first-attempt exploration.
+      const sel = router.select(task, { exclude: tried, allowExploration: attempts === 0 && !sessionId });
       // Exploration only happens on the first attempt; the header records it once.
       if (attempts === 0) res.setHeader("x-free-router-explored", sel.explored ? "true" : "false");
       if (!sel.ok) {

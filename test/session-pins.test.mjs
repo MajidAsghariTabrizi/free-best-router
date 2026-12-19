@@ -126,18 +126,50 @@ test("3. different sessions can pin different models", async (t) => {
   assert.equal(h.r.pins.size, 2);
 });
 
-test("4. pinned requests bypass exploration; unpinned requests keep it", async (t) => {
+test("4. session-id requests bypass exploration on every turn; header-less requests keep it", async (t) => {
   const h = await start({ rng: () => 0 }); t.after(h.close); // explore whenever allowed
   const r0 = await h.send(S("s1"));
-  assert.equal(r0.headers["x-free-router-explored"], "true", "unknown session -> normal ranking, exploration intact");
-  const exploredModel = r0.headers["x-free-router-model"];
-  assert.notEqual(exploredModel, "fake/a:free");
+  assert.equal(r0.headers["x-free-router-explored"], "false", "turn 1 with a session id must not explore");
+  assert.equal(r0.headers["x-free-router-model"], "fake/a:free", "incumbent, not an exploration pick");
+  assert.equal(r0.headers["x-free-router-pinned"], "false", "no pin existed yet");
   const r1 = await h.send(S("s1"));
-  assert.equal(r1.headers["x-free-router-model"], exploredModel);
+  assert.equal(r1.headers["x-free-router-model"], "fake/a:free");
   assert.equal(r1.headers["x-free-router-explored"], "false");
   assert.equal(r1.headers["x-free-router-pinned"], "true");
   const r2 = await h.send({});
-  assert.equal(r2.headers["x-free-router-explored"], "true", "legacy exploration untouched");
+  assert.equal(r2.headers["x-free-router-explored"], "true", "legacy exploration untouched without the header");
+  assert.equal(h.r.exploration.attempts, 1, "exactly one exploration happened: the header-less request");
+});
+
+test("4b. turn-1 regression (review on #5): a brand-new session starts on the incumbent and reuses its pin", async (t) => {
+  const h = await start({ rng: () => 0 }); t.after(h.close);
+  const first = await h.send(S("brand-new"));
+  assert.equal(first.headers["x-free-router-explored"], "false");
+  assert.equal(first.headers["x-free-router-model"], "fake/a:free");
+  assert.equal(pinOf(h, "brand-new").model, "a:free", "pinned to the incumbent, not to an exploration pick");
+  const second = await h.send(S("brand-new"));
+  assert.equal(second.headers["x-free-router-pinned"], "true");
+  assert.equal(second.headers["x-free-router-model"], "fake/a:free");
+});
+
+test("4c. transient failover re-pins and a 429 on the pin falls back immediately, with no exploration anywhere", async (t) => {
+  const h = await start({ rng: () => 0, scripts: { "a:free": ["ok", "ok", 500, 500], "b:free": ["ok", 429] } }); t.after(h.close);
+  await h.send(S("s1"));
+  assert.equal((await h.send(S("s1"))).headers["x-free-router-pinned"], "true");
+  const r3 = await h.send(S("s1")); // a: 500 -> one retry -> 500 -> b serves -> re-pin
+  assert.equal(callsTo(h, "a:free"), 4, "1 (pin) + 1 (served) + pinned attempt + exactly one retry");
+  assert.equal(r3.headers["x-free-router-model"], "fake/b:free");
+  assert.equal(r3.headers["x-free-router-pinned"], "false");
+  assert.equal(r3.headers["x-free-router-explored"], "false");
+  assert.equal(pinOf(h, "s1").model, "b:free");
+  const bBefore = callsTo(h, "b:free");
+  const r4 = await h.send(S("s1")); // b: 429 -> zero retries -> next eligible candidate
+  assert.equal(callsTo(h, "b:free"), bBefore + 1, "zero retries on a rate-limited pin");
+  assert.equal(r4.status, 200);
+  assert.equal(r4.headers["x-free-router-pinned"], "false");
+  assert.ok(["fake/a:free", "fake/c:free"].includes(r4.headers["x-free-router-model"]), "served by another free candidate");
+  assert.notEqual(pinOf(h, "s1").model, "b:free");
+  assert.equal(h.r.exploration.attempts, 0, "a session-id request never explored, even across failover");
 });
 
 test("5. unknown or invalid session ids use normal ranking and create no bogus state", async (t) => {
