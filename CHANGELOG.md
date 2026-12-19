@@ -5,6 +5,22 @@ All notable changes to Free Best Router will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] — 2026-12-19 — Session pinning
+
+### Added
+
+- Opt-in session pinning for multi-turn prompt-cache affinity: requests carrying `x-free-router-session` (1–128 chars, `[A-Za-z0-9._:-]`) are pinned to the concrete `provider/model` that last served them, honoured only while that model passes the normal free-only / health / cooldown filter. `x-free-router-pinned` reports whether the **final** attempt was served by the pin. (#5)
+- Failure handling on a pinned model: exactly one retry on `5xx`/timeout, immediate fall-through on `429`, normal classification for everything else; a successful failover re-pins.
+- `routing.sessionPins` configuration (`enabled`, `maxEntries` 10000, `idleTtlMs` 1800000) and counts-only `sessionPins` in `/diagnostics`. Pins are in memory only; session ids are never logged or persisted.
+
+### Changed
+
+- Requests carrying a session id never take the exploration pick, including on the first turn before a pin exists (turn-1 fix from the review on #5). Requests without the header are unchanged: no new response headers, no pins.
+
+### Fixed
+
+- `package.json` version now tracks the release tag (it still read `0.1.0` at v0.1.1).
+
 ## [0.1.1] — 2026-11-09 — Documentation trust release
 
 ### Changed

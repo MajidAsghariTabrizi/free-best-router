@@ -171,6 +171,38 @@ See [`examples/deepseek-harness/settings.yaml`](examples/deepseek-harness/settin
 | `x-free-router-explored`     | `true` if this request was sent to a non-incumbent candidate as exploration.             |
 | `x-free-router-next-eligible`| On 502/429: the model id that will recover soonest.                                       |
 | `Retry-After`                | On 502/429: seconds until at least one candidate is healthy again.                        |
+| `x-free-router-pinned`       | Only on requests that sent `x-free-router-session`: `true` if the final attempt was served by the session's pinned model. |
+
+### Session pinning (opt-in)
+
+Free Best Router picks the best *currently healthy* free model per request, which is right for one-off calls but cold for multi-turn sessions: every time the pick changes, the upstream prompt/KV cache misses. Requests that carry a session header get affinity instead:
+
+| Direction | Header | Contract |
+|-----------|--------|----------|
+| request   | `x-free-router-session: <id>` | Opaque id, 1–128 chars of `[A-Za-z0-9._:-]`. Anything else is ignored and the request is routed exactly like a header-less one. |
+| response  | `x-free-router-pinned: true\|false` | Only present when the request carried a valid session header. `true` iff the **final** attempt that served the request was the session's pinned model. |
+
+Behaviour:
+
+- **Pin only after success.** The session is pinned to the concrete `provider/model` that last completed successfully; a successful failover re-pins to the new model.
+- **Never bypasses policy.** A pin is honoured only while its model passes the same free-only / provider-health / cooldown filter as every other candidate; otherwise the request falls through to normal ranking.
+- **No exploration.** Requests with the header never take the exploration pick — from the first turn on, before any pin exists.
+- **Failure handling on the pinned model:** `5xx` and timeouts get exactly one retry on the same model, then normal ranking; `429` is never retried and falls through immediately; every other class follows the normal classification, cooldown and bounded fallback. Failed pinned attempts count toward runtime learning and cooldowns like any other attempt.
+- **Bounded and process-local.** LRU of 10,000 sessions, 30-minute idle TTL, in memory only. Session ids are never logged, persisted or exposed in `/diagnostics` (counts only).
+
+Knobs live under `routing.sessionPins` in `config.json` (`enabled`, `maxEntries`, `idleTtlMs`). Without the header nothing changes: no new response headers, no pins, exploration and fallback as before.
+
+```bash
+# first call: served by normal ranking, x-free-router-pinned: false, pin created
+# second call with the same id: x-free-router-pinned: true, same x-free-router-model
+curl -sD - -o /dev/null http://127.0.0.1:4098/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "x-free-router-session: my-session-1" \
+  -d '{"model":"free-best","messages":[{"role":"user","content":"ping"}],"max_tokens":4}' \
+  | grep -iE '^x-free-router-(model|pinned)'
+```
+
+DSH users: [`@liyuk/dsh-quota-router`](https://github.com/Liyuk/dsh-quota-router) ≥ 2.0.2 forwards this header automatically for its `sticky` profiles, so prompt-cache affinity reaches the concrete model without client changes.
 
 ### Python
 
@@ -269,6 +301,9 @@ All runtime configuration lives in [`config.json`](config.json). The defaults ar
 | `routing.fallback.attemptTimeoutMs`| `45000` | Per-attempt wall time. Lower = faster failover, higher = tolerate slow upstreams. |
 | `routing.health.warmUpTopN`       | `40`    | Number of top candidates probed at startup.                             |
 | `routing.health.maxCooldownSec`   | `480`   | Default cooldown cap. `model_not_found`/`client_error` get 3600.        |
+| `routing.sessionPins.enabled`     | `true`  | Honour `x-free-router-session` (opt-in per request; see Session pinning). |
+| `routing.sessionPins.maxEntries`  | `10000` | Session-pin LRU capacity.                                                 |
+| `routing.sessionPins.idleTtlMs`   | `1800000` | Idle TTL of a pin (30 min), refreshed on use.                          |
 | `server.port`                     | `4098`  | Bind port. Override with `FREE_ROUTER_PORT` env.                        |
 
 ## Diagnostics
@@ -317,6 +352,9 @@ Returns the current winner, top 10 ranked candidates, every provider's health st
 - [`examples/deepseek-harness/`](examples/deepseek-harness/) — DSH `settings.yaml` + `.env`
 
 ## Roadmap
+
+**Implemented (v0.2.0)**
+- Opt-in session pinning (`x-free-router-session`) so multi-turn sessions keep their prompt/KV cache warm.
 
 **Implemented (v0.1.0)**
 - All features in the Features section above.
