@@ -204,6 +204,8 @@ curl -sD - -o /dev/null http://127.0.0.1:4098/v1/chat/completions \
 
 DSH users: [`@liyuk/dsh-quota-router`](https://github.com/Liyuk/dsh-quota-router) ≥ 2.0.2 forwards this header automatically for its `sticky` profiles, so prompt-cache affinity reaches the concrete model without client changes.
 
+> Changing how the router reads a session id? [`docs/context-selection.md`](docs/context-selection.md) lists the files affected by `parseSessionId` — `src/pins.mjs`, `src/server.mjs`, `test/session-pins.test.mjs` — with the request that produced the list and how to reproduce it.
+
 ### Python
 
 ```python
