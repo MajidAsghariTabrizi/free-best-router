@@ -1,6 +1,10 @@
 # Free Best Router
 
-> One OpenAI-compatible endpoint that automatically finds and routes requests to the best available free AI model.
+**One OpenAI-compatible endpoint for free-tier models, with automatic fallback.**
+
+When an upstream model hits a rate limit, the router can try another healthy route while your app keeps the same API endpoint. When a request succeeds, inspect the response headers to see which model served it.
+
+[Run it locally](#quick-start-60-seconds) · [See the response headers](#response-headers-every-completion) · [Read the v0.2.0 release](https://github.com/MajidAsghariTabrizi/free-best-router/releases/tag/v0.2.0)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node >= 22](https://img.shields.io/badge/node-%E2%89%A522-339933)](https://nodejs.org)
@@ -129,6 +133,14 @@ $ curl http://127.0.0.1:4098/v1/models
 ---
 
 **If free-best-router saves you the provider-glue code it saves us, a ⭐ on the repo helps other developers find it.** Bugs, ideas, and PRs are welcome — see [Contributing](CONTRIBUTING.md).
+
+**See a rate-limit failover without a provider account.** After installing dependencies, run the session fixture with mocked providers. It checks that a blocked route falls back and that a successful fallback becomes the new session route.
+
+```bash
+node --test test/session-pins.test.mjs
+```
+
+If the router saves you from maintaining a list of fallback models, star the repository to keep up with releases.
 
 ## DeepSeek Harness
 
