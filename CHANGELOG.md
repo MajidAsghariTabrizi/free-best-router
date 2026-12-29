@@ -5,6 +5,12 @@ All notable changes to Free Best Router will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Optional FreeAI adapter for the free coding, chat and reasoning Auto routes. Requires both `providers.freeai.enabled` and `FREEAI_API_KEY`.
+
 ## [0.2.0] — 2026-12-19 — Session pinning
 
 ### Added

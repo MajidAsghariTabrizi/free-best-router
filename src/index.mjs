@@ -19,7 +19,7 @@ import { FreeRouter } from "./engine.mjs";
 import { createRouterServer } from "./server.mjs";
 import {
   OpenRouterAdapter, OpenCodeAdapter, DeepSeekAdapter,
-  GroqAdapter, CerebrasAdapter, MistralAdapter, LocalAdapter,
+  GroqAdapter, CerebrasAdapter, MistralAdapter, FreeAIAdapter, LocalAdapter,
 } from "../providers/index.mjs";
 import { GOOD_FINISH_REASONS } from "./classify.mjs";
 
@@ -83,6 +83,11 @@ const adapters = [
   new CerebrasAdapter({ key: creds.CEREBRAS_API_KEY, baseUrl: config.providers?.cerebras?.baseUrl || "https://api.cerebras.ai/v1", proxyUrl: pickProxy("cerebras") }),
   new MistralAdapter({ key: creds.MISTRAL_API_KEY, baseUrl: config.providers?.mistral?.baseUrl || "https://api.mistral.ai/v1", proxyUrl: pickProxy("mistral") }),
 ];
+
+// A key exported for another client must not opt this router into a new upstream.
+if (config.providers?.freeai?.enabled === true) {
+  adapters.push(new FreeAIAdapter({ key: env("FREEAI_API_KEY"), proxyUrl: pickProxy("freeai") }));
+}
 
 // Probe OpenCode's local install at startup. If the proxy isn't listening,
 // mark the adapter as not-configured (same bucket as a missing API key).

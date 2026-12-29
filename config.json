@@ -35,6 +35,10 @@
       "baseUrl": "https://api.mistral.ai/v1",
       "apiKeyEnv": "MISTRAL_API_KEY"
     },
+    "freeai": {
+      "enabled": false,
+      "apiKeyEnv": "FREEAI_API_KEY"
+    },
     "local": {
       "enabled": true
     }
