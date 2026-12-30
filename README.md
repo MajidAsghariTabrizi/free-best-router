@@ -4,7 +4,7 @@
 
 When an upstream model hits a rate limit, the router can try another healthy route while your app keeps the same API endpoint. When a request succeeds, inspect the response headers to see which model served it.
 
-[Run it locally](#quick-start-60-seconds) · [See the response headers](#response-headers-every-completion) · [Read the v0.2.0 release](https://github.com/MajidAsghariTabrizi/free-best-router/releases/tag/v0.2.0)
+[Run it locally](#quick-start-60-seconds) · [See the response headers](#response-headers-every-completion) · [Read the v0.3.0 release](https://github.com/MajidAsghariTabrizi/free-best-router/releases/tag/v0.3.0)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node >= 22](https://img.shields.io/badge/node-%E2%89%A522-339933)](https://nodejs.org)
@@ -372,6 +372,11 @@ Returns the current winner, top 10 ranked candidates, every provider's health st
 - [`examples/aider/`](examples/aider/) — Aider environment variables and `.aider.conf.yml`
 
 ## Roadmap
+
+**Implemented (v0.3.0)**
+- Opt-in FreeAI provider (`providers/freeai.mjs`) with catalog `free: true` filter and `providers.freeai.baseUrl` override.
+- Provider onboarding standard: onboarding guide, adapter template, compatibility matrix and limited static neutrality test.
+- Setup examples for OpenCode, Cline and Aider.
 
 **Implemented (v0.2.0)**
 - Opt-in session pinning (`x-free-router-session`) so multi-turn sessions keep their prompt/KV cache warm.

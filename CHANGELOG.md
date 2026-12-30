@@ -7,12 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30 - FreeAI provider, provider onboarding, client examples
+
 ### Added
 
-- Provider onboarding guide (`docs/provider-onboarding.md`), adapter template (`providers/_template.mjs`), compatibility matrix (`docs/compatibility.md`) and a limited static neutrality test (provider-ID scan and routing-config allowlist for `src/engine.mjs`, `src/pins.mjs`, `src/server.mjs`, plus template matcher checks).
-
-- Optional FreeAI adapter for the free coding, chat and reasoning Auto routes. Requires both `providers.freeai.enabled` and `FREEAI_API_KEY`.
-- FreeAI accepts an optional `providers.freeai.baseUrl` override, like the other OpenAI-compatible providers. A regression test locks the opt-in default: a key alone never enables the adapter.
+- Opt-in FreeAI adapter for the `auto/coding:free`, `auto/chat:free` and `auto/reasoning:free` Auto routes. Requires both `providers.freeai.enabled: true` and `FREEAI_API_KEY`; ships disabled. Includes an optional `providers.freeai.baseUrl` override and a regression test locking the opt-in default. (#7, #8)
+- Provider onboarding guide (`docs/provider-onboarding.md`), adapter template (`providers/_template.mjs`), compatibility matrix (`docs/compatibility.md`) and a limited static neutrality test (`test/provider-neutrality.test.mjs`: provider-ID scan, routing-config allowlist, template matcher cases). (#9)
+- Coding client setup examples: OpenCode v2 custom provider config, Cline OpenAI Compatible provider and Aider configuration (`examples/opencode/`, `examples/cline/`, `examples/aider/`). (#10)
 
 ## [0.2.0] — 2026-12-19 — Session pinning
 
