@@ -155,17 +155,21 @@ export function createRouterServer(router, adapters) {
     // non-stream
     const text = await upstream.text();
     let finishReason = null, sawToolCall = false, usage = null;
+    // Send exactly the bytes whose length we declare. Upstream JSON may be pretty-printed
+    // (whitespace makes JSON.stringify(j) shorter than text), so compute the header from
+    // the body actually written, not from the raw upstream text.
+    let responseBody = text;
     try {
       const j = JSON.parse(text);
       finishReason = j.choices?.[0]?.finish_reason ?? null;
       sawToolCall = !!(j.choices?.[0]?.message?.tool_calls?.length);
       usage = j.usage;
-      res.writeHead(200, { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) });
-      res.end(JSON.stringify(j));
+      responseBody = JSON.stringify(j);
     } catch {
-      res.writeHead(200, { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) });
-      res.end(text);
+      // Non-JSON text is passed through unchanged.
     }
+    res.writeHead(200, { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(responseBody) });
+    res.end(responseBody);
     const finishOk = finishReason == null || GOOD_FINISH_REASONS.has(finishReason);
     return { kind: "done", type: finishOk ? "success" : "finish_error", finishReason, sawToolCall, latencyMs, usage };
   }
