@@ -4,7 +4,7 @@
 
 When an upstream model hits a rate limit, the router can try another healthy route while your app keeps the same API endpoint. When a request succeeds, inspect the response headers to see which model served it.
 
-[Run it locally](#quick-start-60-seconds) · [Demo (simulated)](#demo-simulated) · [OpenCode guide](docs/opencode.md) · [Provider compatibility](docs/compatibility.md) · [Read the v0.3.1 release](https://github.com/MajidAsghariTabrizi/free-best-router/releases/tag/v0.3.1)
+[Run it locally](#quick-start-60-seconds) · [Demo (simulated)](#demo-simulated) · [Website](https://majidasgharitabrizi.github.io/free-best-router/) · [OpenCode guide](docs/opencode.md) · [Provider compatibility](docs/compatibility.md) · [Read the v0.3.1 release](https://github.com/MajidAsghariTabrizi/free-best-router/releases/tag/v0.3.1)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node >= 22](https://img.shields.io/badge/node-%E2%89%A522-339933)](https://nodejs.org)
@@ -155,7 +155,9 @@ If the router saves you from maintaining a list of fallback models, star the rep
 A deterministic offline demo runs the real routing engine and HTTP server against two
 in-memory fake providers (no network, no API keys; **not** a live benchmark):
 
-![Free Best Router simulated fallback demo](docs/assets/demo.svg)
+![Free Best Router simulated fallback demo](docs/assets/demo.gif)
+
+(Static fallback image: [`docs/assets/demo.svg`](docs/assets/demo.svg). Animated GIF recorded from the real `node scripts/demo.mjs` output.)
 
 `node scripts/demo.mjs` (or `node src/cli.mjs demo` / `npm run demo`) shows the top-ranked route answering HTTP 429, that route entering
 cooldown, and the same request succeeding on the next free route — the client keeps the same
@@ -381,6 +383,8 @@ Returns the current winner, top 10 ranked candidates, every provider's health st
 - [`docs/compatibility.md`](docs/compatibility.md) - provider compatibility matrix with evidence labels
 - [`docs/opencode.md`](docs/opencode.md) - full guide: using Free Best Router with OpenCode (setup, troubleshooting, limitations)
 - [`docs/demo.md`](docs/demo.md) - deterministic simulated fallback demo (`node scripts/demo.mjs`)
+- [`docs/fallback-429.md`](docs/fallback-429.md) - what happens on HTTP 429 / 5xx / timeouts: fallback, cooldowns, `Retry-After`
+- [`docs/anythingllm.md`](docs/anythingllm.md) - using the router with AnythingLLM's OpenAI (Generic) LLM provider
 - [`SECURITY.md`](SECURITY.md) - vulnerability reporting, security model
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) - contribution workflow, dev setup, code style
 - [`CHANGELOG.md`](CHANGELOG.md) - release history
