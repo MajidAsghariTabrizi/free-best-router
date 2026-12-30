@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Provider onboarding guide (`docs/provider-onboarding.md`), adapter template (`providers/_template.mjs`), compatibility matrix (`docs/compatibility.md`) and a limited static neutrality test (provider-ID scan and routing-config allowlist for `src/engine.mjs`, `src/pins.mjs`, `src/server.mjs`, plus template matcher checks).
+
 - Optional FreeAI adapter for the free coding, chat and reasoning Auto routes. Requires both `providers.freeai.enabled` and `FREEAI_API_KEY`.
 - FreeAI accepts an optional `providers.freeai.baseUrl` override, like the other OpenAI-compatible providers. A regression test locks the opt-in default: a key alone never enables the adapter.
 
