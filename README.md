@@ -367,6 +367,9 @@ Returns the current winner, top 10 ranked candidates, every provider's health st
 - [`examples/openai-python/`](examples/openai-python/) — Python `openai` SDK
 - [`examples/javascript/`](examples/javascript/) — Node.js `openai` SDK
 - [`examples/deepseek-harness/`](examples/deepseek-harness/) — DSH `settings.yaml` + `.env`
+- [`examples/opencode/`](examples/opencode/) — OpenCode v2 custom provider config
+- [`examples/cline/`](examples/cline/) — Cline OpenAI Compatible setup
+- [`examples/aider/`](examples/aider/) — Aider environment variables and `.aider.conf.yml`
 
 ## Roadmap
 
