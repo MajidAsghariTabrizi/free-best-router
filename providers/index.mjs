@@ -7,4 +7,5 @@ export { DeepSeekAdapter } from "./deepseek.mjs";
 export { GroqAdapter } from "./groq.mjs";
 export { CerebrasAdapter } from "./cerebras.mjs";
 export { MistralAdapter } from "./mistral.mjs";
+export { FreeAIAdapter } from "./freeai.mjs";
 export { LocalAdapter } from "./local.mjs";

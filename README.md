@@ -277,8 +277,11 @@ for chunk in stream:
 | **Groq**            | Llama 3.1/3.3 free   | Yes (free key) | Very low latency.                                |
 | **Cerebras**        | Llama / Qwen free    | Yes (free key) | Wafer-scale silicon, very low latency.           |
 | **Mistral**         | Small/Nemo/Codestral | Yes (free key) | European provider.                               |
+| **FreeAI**          | Three Auto routes    | Yes (free key) | Disabled by default. See setup below.            |
 | **DeepSeek**        | (Paid)               | Yes (paid key) | Wired but excluded by free-only policy.          |
 | **Local (Ollama / LM Studio / llama.cpp)** | Whatever you serve | No            | Auto-discovered on well-known local ports. |
+
+To opt into FreeAI, set `providers.freeai.enabled` to `true` in `config.json`, set `FREEAI_API_KEY` to a [FreeAI token](https://www.freeai.com/settings/api), and restart. The router only admits `auto/coding:free`, `auto/chat:free`, and `auto/reasoning:free` when the [catalog](https://www.freeai.com/docs) marks them free. These routes join the normal selection and fallback pool. A session pin holds the route, but FreeAI can change the underlying model between requests. Some [upstream providers may train on prompts](https://www.freeai.com/privacy). Enable this only for data you can share.
 
 Adding a new OpenAI-compatible provider is a 30-line file in `providers/`. See [`docs/providers.md`](docs/providers.md).
 
