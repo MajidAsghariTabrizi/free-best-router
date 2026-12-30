@@ -1,4 +1,5 @@
-// index.mjs — bootstrap: load config + credentials from environment, wire
+#!/usr/bin/env node
+// index.mjs - bootstrap: load config + credentials from environment, wire
 // adapters + engine, run startup catalog refresh + warm-up, start the server.
 //
 // Security:
