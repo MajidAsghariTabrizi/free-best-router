@@ -96,6 +96,12 @@ npm test
 
 That's it. You now have a running OpenAI-compatible router on `http://127.0.0.1:4098/v1`.
 
+**CLI subcommands** (from a clone use `node src/cli.mjs <command>`; the published package exposes the same as `free-best-router <command>`):
+
+- `demo` — deterministic offline fallback demo with simulated providers (no credentials, no network; `npm run demo`).
+- `doctor` — check Node version, `config.json`, provider credential <em>names</em> (values are never printed), port availability and local Ollama/LM Studio endpoints (`npm run doctor`).
+- `start` — start the router (default; same as `npm start`).
+
 > **First boot takes a moment.** The router discovers and warm-up-probes every provider catalog before it is ready to serve. Poll `GET /health` until it returns `{"status":"ok"}` (typically a few seconds; longer with many providers configured).
 
 ```bash
@@ -151,7 +157,7 @@ in-memory fake providers (no network, no API keys; **not** a live benchmark):
 
 ![Free Best Router simulated fallback demo](docs/assets/demo.svg)
 
-`node scripts/demo.mjs` shows the top-ranked route answering HTTP 429, that route entering
+`node scripts/demo.mjs` (or `node src/cli.mjs demo` / `npm run demo`) shows the top-ranked route answering HTTP 429, that route entering
 cooldown, and the same request succeeding on the next free route — the client keeps the same
 endpoint and `model: "free-best"`, and `x-free-router-model` reports `simsteady/steady:free`.
 Details and the real-vs-simulated table: [`docs/demo.md`](docs/demo.md).
