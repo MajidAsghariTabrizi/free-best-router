@@ -70,6 +70,37 @@ Optionally add a client-side context cap to the model entry:
 model that serves the request (the router's [routing section](../README.md#routing-algorithm)
 describes context-fit scoring).
 
+### OpenCode CLI 1.x (`npm opencode-ai`) configuration — verified 2026-12-30
+
+The npm `opencode-ai` CLI 1.19.6 uses the **v1 config shape** (`provider.<id>` with `npm` /
+`options`) rather than the v2 `providers.<id>` shape above. This block was verified end to end
+on 2026-12-30 against Free Best Router with a local simulated provider (see the status table below):
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "free-best-router": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Free Best Router",
+      "options": {
+        "baseURL": "http://127.0.0.1:4098/v1",
+        "apiKey": "free-router-local"
+      },
+      "models": {
+        "free-best": { "name": "Free Best Router" }
+      }
+    }
+  }
+}
+```
+
+With this config, `opencode models` lists `free-best-router/free-best`, and
+`opencode run "..." --model free-best-router/free-best` sends Chat Completions requests with
+`stream: true` through the router (OpenCode's follow-up turn also included tool definitions;
+the simulated provider answered with plain text, so no tool was executed).
+If you use the v2 desktop/CLI app, use the `providers.<id>` block at the top of this section instead.
+
 ## 3. Select the model and verify
 
 Apply the config with `/reload` (OpenCode config docs: `https://opencode.ai/docs/config/`) or
@@ -85,16 +116,17 @@ curl http://127.0.0.1:4098/diagnostics
 
 `/diagnostics` lists the current winner, ranked candidates, provider/model health and counters.
 
-## 4. What works and what does not (as of v0.3.0)
+## 4. What works and what does not (as of 2026-12-30)
 
 | Area | Status |
 |---|---|
-| Configuration shape (`providers.<id>`, `package`, `settings.baseURL`, `env`, `models`) | Follows OpenCode's published custom-provider docs (checked 2026-12-30) |
-| Live OpenCode end-to-end run against the router | **Not executed in the repo's test suite** — no OpenCode install was used; the router side is verified by its offline suite and a mock-upstream smoke test |
-| Chat Completions + streaming (`stream: true`) | Router tests cover SSE passthrough; see `test/session-pins.test.mjs` |
-| Tool calls | Router requires tool-calling support for tool-bearing requests on the adapter/candidate side; OpenCode tool-execution against the router has not been exercised here |
+| Configuration shape | v2 (`providers.<id>`, `package`, `settings.baseURL`, `env`, `models`) follows OpenCode's published custom-provider docs; **CLI 1.19.6 (`opencode-ai`) v1 shape (`provider.<id>`, `npm`, `options`) verified end to end** |
+| OpenCode CLI 1.19.6 → router → simulated provider | **Verified 2026-12-30** (simulated upstream; not in CI): `opencode models` listed `free-best-router/free-best`; `opencode run ... --model free-best-router/free-best` returned the provider answer (`MOCK-OPENCODE-OK`); router `/diagnostics` showed provider `freeai` HEALTHY; upstream received `POST /v1/chat/completions` with `stream: true` and the router's `Authorization: Bearer` |
+| Chat Completions + streaming (`stream: true`) | **Verified in the CLI run above** (simulated SSE upstream through the router) and router tests cover SSE passthrough; live provider streaming not measured |
+| Tool calls | OpenCode's follow-up request included `tools`; the simulated upstream answered plain text so **no tool was actually executed**. Router requires tool-calling capability for tool-bearing requests and passes tool definitions through; live tool-call execution is not verified here |
+| File creation / code-editing task in a disposable workspace | Not verified (would require a real tool-calling model) |
 | Session pinning | Only if the client sends `x-free-router-session`; OpenCode does not send it by default (a proxy/plugin can add it). Pins expire after 30 minutes idle |
-| Fallback | Real router behavior (mocked/http tests): failed attempts cool down and the next healthy candidate is tried (up to 4 attempts by default) |
+| Fallback / HTTP 429 recovery | Real router behavior (mocked/http tests): failed attempts cool down and the next healthy candidate is tried (up to 4 attempts by default); the CLI run used a single healthy simulated route, so client-visible 429 failover was not exercised |
 
 If something fails, the router side is the first thing to check: open
 `http://127.0.0.1:4098/diagnostics` (or `curl -H 'Accept: text/plain' http://127.0.0.1:4098/diagnostics`)
@@ -114,9 +146,10 @@ and look at `providerHealth` and the candidate list.
 
 ## 6. Limitations and privacy
 
-- **Not a live benchmark.** The router's provider compatibility labels are evidence-based
-  (`Documented` / `Mock-tested` / ... — see [`docs/compatibility.md`](compatibility.md)); FreeAI
-  is `Mock-tested` and no live provider inference numbers are claimed.
+- **Not a live benchmark.** The CLI verification above used a simulated upstream (no real
+  inference). The router's provider compatibility labels are evidence-based (`Documented` /
+  `Mock-tested` / ... — see [`docs/compatibility.md`](compatibility.md)); FreeAI is `Mock-tested`
+  and no live provider inference numbers are claimed.
 - **Free-only policy:** `routing.policy.freeOnly: true` and `paidFallback: false` by default;
   routes that are not free are excluded.
 - **Privacy:** whatever OpenCode sends (prompts, code context, tool output) is forwarded by the

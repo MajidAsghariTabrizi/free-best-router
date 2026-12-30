@@ -31,6 +31,31 @@ Per OpenCode's provider documentation, the `env` list names the environment vari
 
 If you need a client-side context cap, add an optional `"limit": { "context": <tokens> }` to the `free-best` model entry (model `limit` fields are documented in the same OpenCode provider docs; quoted above as `https://opencode.ai/docs/providers/#models`, checked 2026-12-30). Actual capacity depends on which free model serves the request; the [README routing section](../../README.md#routing-algorithm) describes how context fit is scored.
 
+### OpenCode CLI 1.x (`npm opencode-ai`)
+
+The npm `opencode-ai` CLI 1.19.6 uses the v1 config shape (`provider.<id>` with `npm` and
+`options`). This alternative block was verified end to end on 2026-12-30 with the router and a
+simulated upstream (see [`docs/opencode.md`](../../docs/opencode.md)):
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "free-best-router": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Free Best Router",
+      "options": {
+        "baseURL": "http://127.0.0.1:4098/v1",
+        "apiKey": "free-router-local"
+      },
+      "models": {
+        "free-best": { "name": "Free Best Router" }
+      }
+    }
+  }
+}
+```
+
 ## Check that it works
 
 Apply the config with `/reload` or restart OpenCode (OpenCode's config docs: `https://opencode.ai/docs/config/`), open `/models`, and look for `free-best-router/free-best`. Send a short prompt. The `x-free-router-model` response header reports which `provider/model` served the completion ([README → Response headers](../../README.md#response-headers-every-completion)).
