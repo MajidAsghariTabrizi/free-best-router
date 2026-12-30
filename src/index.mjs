@@ -86,7 +86,7 @@ const adapters = [
 
 // A key exported for another client must not opt this router into a new upstream.
 if (config.providers?.freeai?.enabled === true) {
-  adapters.push(new FreeAIAdapter({ key: env("FREEAI_API_KEY"), proxyUrl: pickProxy("freeai") }));
+  adapters.push(new FreeAIAdapter({ key: env("FREEAI_API_KEY"), baseUrl: config.providers?.freeai?.baseUrl || "https://www.freeai.com/api/v1", proxyUrl: pickProxy("freeai") }));
 }
 
 // Probe OpenCode's local install at startup. If the proxy isn't listening,

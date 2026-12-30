@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Optional FreeAI adapter for the free coding, chat and reasoning Auto routes. Requires both `providers.freeai.enabled` and `FREEAI_API_KEY`.
+- FreeAI accepts an optional `providers.freeai.baseUrl` override, like the other OpenAI-compatible providers. A regression test locks the opt-in default: a key alone never enables the adapter.
 
 ## [0.2.0] — 2026-12-19 — Session pinning
 
