@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-30 - Non-stream Content-Length fix, demo and OpenCode guide
+
+### Fixed
+
+- Non-stream responses now declare the `Content-Length` of the JSON body actually sent. The header was computed from the raw upstream text while the body was `JSON.stringify(parsed)`, so pretty-printed upstream JSON produced a truncated response for clients. Non-JSON upstream text is passed through unchanged. Two regression tests added. (#12)
+
+### Added
+
+- Deterministic offline fallback demo (`scripts/demo.mjs`, `docs/demo.md`, `docs/assets/demo.svg`) using the real engine and HTTP server with simulated providers. (#13)
+- Full OpenCode integration guide (`docs/opencode.md`) and README conversion polish (at-a-glance summary, demo section, documentation navigation). (#13)
+
 ## [0.3.0] - 2026-12-30 - FreeAI provider, provider onboarding, client examples
 
 ### Added
