@@ -2,6 +2,8 @@
 
 Free Best Router's provider system is modular. Every provider is a single file in `providers/` that implements a small interface. Adding a new provider is a 30-line PR if the provider is OpenAI-compatible, or 100–200 lines if it has a non-standard API.
 
+> Provider maintainers: see [`provider-onboarding.md`](provider-onboarding.md) for what we offer, what we ask, compatibility labels with objective criteria, and the free-only/neutrality rules. Start from [`providers/_template.mjs`](../providers/_template.mjs).
+
 ## The adapter contract
 
 Every provider adapter exports a class with the following shape:
