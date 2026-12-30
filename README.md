@@ -4,12 +4,14 @@
 
 When an upstream model hits a rate limit, the router can try another healthy route while your app keeps the same API endpoint. When a request succeeds, inspect the response headers to see which model served it.
 
-[Run it locally](#quick-start-60-seconds) · [See the response headers](#response-headers-every-completion) · [Read the v0.3.0 release](https://github.com/MajidAsghariTabrizi/free-best-router/releases/tag/v0.3.0)
+[Run it locally](#quick-start-60-seconds) · [Demo (simulated)](#demo-simulated) · [OpenCode guide](docs/opencode.md) · [Provider compatibility](docs/compatibility.md) · [Read the v0.3.0 release](https://github.com/MajidAsghariTabrizi/free-best-router/releases/tag/v0.3.0)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node >= 22](https://img.shields.io/badge/node-%E2%89%A522-339933)](https://nodejs.org)
 [![CI](https://github.com/MajidAsghariTabrizi/free-best-router/actions/workflows/ci.yml/badge.svg)](https://github.com/MajidAsghariTabrizi/free-best-router/actions/workflows/ci.yml)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
+**At a glance:** one OpenAI-compatible endpoint (`http://127.0.0.1:4098/v1`), one model id (`free-best`), free-only by policy (`freeOnly: true`, no silent paid fallback), Node ≥ 22, one runtime dependency (`undici`), zero telemetry. Provider compatibility is evidence-based — see [`docs/compatibility.md`](docs/compatibility.md).
 
 ```text
 Your App
@@ -141,6 +143,18 @@ node --test test/session-pins.test.mjs
 ```
 
 If the router saves you from maintaining a list of fallback models, star the repository to keep up with releases.
+
+## Demo (simulated)
+
+A deterministic offline demo runs the real routing engine and HTTP server against two
+in-memory fake providers (no network, no API keys; **not** a live benchmark):
+
+![Free Best Router simulated fallback demo](docs/assets/demo.svg)
+
+`node scripts/demo.mjs` shows the top-ranked route answering HTTP 429, that route entering
+cooldown, and the same request succeeding on the next free route — the client keeps the same
+endpoint and `model: "free-best"`, and `x-free-router-model` reports `simsteady/steady:free`.
+Details and the real-vs-simulated table: [`docs/demo.md`](docs/demo.md).
 
 ## DeepSeek Harness
 
@@ -355,11 +369,15 @@ Returns the current winner, top 10 ranked candidates, every provider's health st
 
 ## Documentation
 
-- [`docs/architecture.md`](docs/architecture.md) — full system design, scoring math, state machines
-- [`docs/providers.md`](docs/providers.md) — how to add a new provider adapter
-- [`SECURITY.md`](SECURITY.md) — vulnerability reporting, security model
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — contribution workflow, dev setup, code style
-- [`CHANGELOG.md`](CHANGELOG.md) — release history
+- [`docs/architecture.md`](docs/architecture.md) - full system design, scoring math, state machines
+- [`docs/providers.md`](docs/providers.md) - how to add a new provider adapter
+- [`docs/provider-onboarding.md`](docs/provider-onboarding.md) - provider onboarding contract, compatibility labels, neutrality rules
+- [`docs/compatibility.md`](docs/compatibility.md) - provider compatibility matrix with evidence labels
+- [`docs/opencode.md`](docs/opencode.md) - full guide: using Free Best Router with OpenCode (setup, troubleshooting, limitations)
+- [`docs/demo.md`](docs/demo.md) - deterministic simulated fallback demo (`node scripts/demo.mjs`)
+- [`SECURITY.md`](SECURITY.md) - vulnerability reporting, security model
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) - contribution workflow, dev setup, code style
+- [`CHANGELOG.md`](CHANGELOG.md) - release history
 
 ## Examples
 
@@ -367,7 +385,7 @@ Returns the current winner, top 10 ranked candidates, every provider's health st
 - [`examples/openai-python/`](examples/openai-python/) — Python `openai` SDK
 - [`examples/javascript/`](examples/javascript/) — Node.js `openai` SDK
 - [`examples/deepseek-harness/`](examples/deepseek-harness/) — DSH `settings.yaml` + `.env`
-- [`examples/opencode/`](examples/opencode/) — OpenCode v2 custom provider config
+- [`examples/opencode/`](examples/opencode/) - OpenCode v2 custom provider config (full guide: [`docs/opencode.md`](docs/opencode.md))
 - [`examples/cline/`](examples/cline/) — Cline OpenAI Compatible setup
 - [`examples/aider/`](examples/aider/) — Aider environment variables and `.aider.conf.yml`
 
