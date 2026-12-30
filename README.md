@@ -45,7 +45,7 @@ Free AI models are amazing and they are a mess. They are:
 - **Unreliable** — free-tier inference queues stall for 30–120 seconds
 - **Rate limited** — aggressive per-minute limits that change without notice
 - **Frequently unavailable** — models cycle in and out of 429/404/transport-error states hour by hour
-- **Spread across many providers** — OpenRouter, OpenCode/Zen, Groq, Cerebras, Mistral, DeepSeek, local Ollama, and more
+- **Spread across many providers** — OpenRouter, OpenCode/Zen, Groq, Cerebras, Mistral, DeepSeek, FreeAI (opt-in), local Ollama, and more
 - **Constantly changing** — new free models appear weekly; old ones disappear
 - **Difficult to compare** — every provider exposes different capability metadata
 - **Difficult to integrate** — each provider has a slightly different API contract
@@ -56,7 +56,7 @@ Free AI models are amazing and they are a mess. They are:
 ## Features
 
 - ✅ **OpenAI-compatible** — drop-in for any `openai-python` / `openai-node` client
-- ✅ **Multi-provider** — OpenRouter, OpenCode/Zen, Groq, Cerebras, Mistral, DeepSeek, local Ollama/LM Studio
+- ✅ **Multi-provider** — OpenRouter, OpenCode/Zen, Groq, Cerebras, Mistral, DeepSeek, FreeAI (opt-in), local Ollama/LM Studio
 - ✅ **Auto-discovery** — every provider's model catalog is fetched at startup
 - ✅ **Free-only by default** — paid models are excluded unless you opt in
 - ✅ **Capability-aware ranking** — coding, reasoning, tool-calling, vision, long-context
@@ -335,7 +335,7 @@ Returns the current winner, top 10 ranked candidates, every provider's health st
 
 **No free models are selected.**
 - Check `/diagnostics` for the `providerHealth` map. Providers with no API key set will be `NOT_CONFIGURED`.
-- Set at least one key in `.env`: `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `CEREBRAS_API_KEY`, `MISTRAL_API_KEY`, or `OPENCODE_ZEN_API_KEY`.
+- Set at least one key in `.env`: `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `CEREBRAS_API_KEY`, `MISTRAL_API_KEY`, or `OPENCODE_ZEN_API_KEY`. FreeAI is opt-in: set `FREEAI_API_KEY` **and** `providers.freeai.enabled: true` in `config.json`.
 - Free models without authentication don't exist (every free tier still requires a free account). At least one provider key is required.
 
 **Every request returns 429 / `NO_FREE_AGENT_MODEL_AVAILABLE`.**

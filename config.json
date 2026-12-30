@@ -37,6 +37,7 @@
     },
     "freeai": {
       "enabled": false,
+      "baseUrl": "https://www.freeai.com/api/v1",
       "apiKeyEnv": "FREEAI_API_KEY"
     },
     "local": {

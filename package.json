@@ -48,6 +48,7 @@
     "groq",
     "cerebras",
     "mistral",
+    "freeai",
     "ollama",
     "ai-agents",
     "developer-tools"

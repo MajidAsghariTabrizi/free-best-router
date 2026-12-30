@@ -5,11 +5,11 @@ import { OpenAICompatibleAdapter } from './openai-compatible.mjs';
 const AUTO_ROUTES = new Set(['auto/coding:free', 'auto/chat:free', 'auto/reasoning:free']);
 
 export class FreeAIAdapter extends OpenAICompatibleAdapter {
-  constructor({ key, proxyUrl = null } = {}) {
+  constructor({ key, baseUrl = 'https://www.freeai.com/api/v1', proxyUrl = null } = {}) {
     super({
       id: 'freeai',
       displayName: 'FreeAI',
-      baseUrl: 'https://www.freeai.com/api/v1',
+      baseUrl,
       key, proxyUrl,
       freeMatcher: (model) => model.free === true && AUTO_ROUTES.has(model.id),
       dataPolicy: { promptRetention: 'provider-dependent', trainingUsage: 'provider-dependent', thirdPartyProvider: true },
