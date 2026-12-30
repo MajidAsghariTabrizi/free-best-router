@@ -10,11 +10,12 @@
   },
   "main": "src/index.mjs",
   "bin": {
-    "free-best-router": "src/index.mjs"
+    "free-best-router": "src/cli.mjs"
   },
   "files": [
     "src/",
     "providers/",
+    "scripts/demo.mjs",
     "config.json",
     "README.md",
     "LICENSE",
@@ -22,6 +23,8 @@
   ],
   "scripts": {
     "start": "node src/index.mjs",
+    "demo": "node src/cli.mjs demo",
+    "doctor": "node src/cli.mjs doctor",
     "test": "node --test \"test/*.test.mjs\"",
     "test:engine": "node --test test/engine.test.mjs",
     "test:multi-provider": "node --test test/multi-provider.test.mjs",

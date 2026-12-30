@@ -14,7 +14,8 @@ the same endpoint and model; the response header `x-free-router-model` reports t
 actually served it.
 
 ```sh
-node scripts/demo.mjs
+node scripts/demo.mjs          # from a clone
+# after installing the package:  free-best-router demo
 ```
 
 Output (rendered into `docs/assets/demo.svg` by `scripts/render-demo-svg.py`):
