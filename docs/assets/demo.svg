@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="552" viewBox="0 0 900 552" role="img" aria-label="Free Best Router simulated fallback demo">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141821"/><stop offset="1" stop-color="#0d1016"/></linearGradient></defs>
+<rect x="1" y="1" width="898" height="550" rx="12" fill="url(#bg)" stroke="#2b3342"/>
+<rect x="1" y="1" width="898" height="38" rx="12" fill="#1a202b"/>
+<rect x="1" y="27" width="898" height="13" fill="#1a202b"/>
+<circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
+<text x="450" y="25" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="12" fill="#8b97ab">node scripts/demo.mjs — SIMULATED providers (offline, no API keys)</text>
+<text x="24" y="64" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#7fd1ff" xml:space="preserve">Free Best Router — fallback demo (SIMULATED providers; offline; no API keys)</text>
+<text x="24" y="86" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#d7deea" xml:space="preserve">Real engine + HTTP server; adapters are in-memory fakes. Not live provider performance.</text>
+<text x="24" y="108" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#d7deea" xml:space="preserve"></text>
+<text x="24" y="130" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#a5d6ff" xml:space="preserve">1. Eligible free models (discover → free-only filter → rank):</text>
+<text x="24" y="152" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#d7deea" xml:space="preserve">   - simflaky/flaky:free  free=true</text>
+<text x="24" y="174" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#d7deea" xml:space="preserve">   - simsteady/steady:free  free=true</text>
+<text x="24" y="196" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#d7deea" xml:space="preserve"></text>
+<text x="24" y="218" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#a5d6ff" xml:space="preserve">2. POST /v1/chat/completions  (model: free-best)</text>
+<text x="24" y="240" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#f5c26b" xml:space="preserve">   attempt 1: simflaky/flaky:free -&gt; HTTP 429 (simulated rate limit; route will cool down)</text>
+<text x="24" y="262" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#7ee787" xml:space="preserve">   attempt 2: simsteady/steady:free -&gt; HTTP 200 (finish_reason: stop)</text>
+<text x="24" y="284" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#d7deea" xml:space="preserve"></text>
+<text x="24" y="306" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#7ee787" xml:space="preserve">3. Router responded HTTP 200 (client kept the same endpoint and model)</text>
+<text x="24" y="328" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#7ee787" xml:space="preserve">   x-free-router-model: simsteady/steady:free</text>
+<text x="24" y="350" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#d7deea" xml:space="preserve">   x-free-router-route: free-best</text>
+<text x="24" y="372" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#d7deea" xml:space="preserve">   content: OK from simsteady</text>
+<text x="24" y="394" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#d7deea" xml:space="preserve"></text>
+<text x="24" y="416" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#a5d6ff" xml:space="preserve">4. Route health after the request:</text>
+<text x="24" y="438" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#f5c26b" xml:space="preserve">   - simflaky/flaky:free: cooldown, cooldown 60s</text>
+<text x="24" y="460" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#d7deea" xml:space="preserve">   - simsteady/steady:free: healthy</text>
+<text x="24" y="482" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#d7deea" xml:space="preserve"></text>
+<text x="24" y="504" font-family="ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace" font-size="13.5" fill="#f5c26b" xml:space="preserve">Demo complete. This is a deterministic simulation of the fallback path, not a live benchmark.</text>
+</svg>
