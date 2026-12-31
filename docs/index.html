@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Best Router — one OpenAI-compatible endpoint for free AI models, with automatic fallback</title>
+<meta name="description" content="Self-hosted OpenAI-compatible router for free-tier models: free-only policy, automatic fallback on 429 errors, provider compatibility evidence, OpenCode and client setup guides.">
+<link rel="canonical" href="https://majidasgharitabrizi.github.io/free-best-router/">
+<style>
+:root{--bg:#0b0f16;--panel:#121824;--line:#223047;--text:#e6edf7;--muted:#93a4bd;--accent:#6cb6ff;--green:#3fd68f;--amber:#f0b85a;--red:#ff7b7b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,15,22,.92);backdrop-filter:blur(6px);z-index:5}
+header .wrap{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;gap:16px;flex-wrap:wrap}
+.brand{font-weight:700;color:var(--text)}
+nav a{margin-left:14px;color:var(--muted);font-size:14px}nav a:hover{color:var(--text)}
+.hero{padding:46px 0 26px}
+.eyebrow{color:var(--green);font-weight:600;font-size:13px;letter-spacing:.4px;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:10px 0 14px;letter-spacing:-.5px}
+.lead{font-size:19px;color:#c6d3e6;max-width:760px;margin:0 0 20px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 8px}
+.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1px solid var(--line);color:var(--text);font-weight:600;font-size:15px;background:var(--panel)}
+.btn.primary{background:var(--accent);color:#06101d;border-color:var(--accent)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0;padding:0;list-style:none}
+.pills li{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--muted)}
+section{padding:30px 0;border-top:1px solid var(--line)}
+h2{font-size:24px;margin:0 0 12px;letter-spacing:-.2px}h3{font-size:17px;margin:18px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card p{margin:4px 0 0;color:#c6d3e6;font-size:15px}
+pre{background:#070b12;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.55}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;font-size:.92em}
+.copy{float:right;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 9px;font-size:12px;cursor:pointer}
+.copy:hover{color:var(--text)}
+.demo{width:100%;max-width:900px;border-radius:10px;border:1px solid var(--line);display:block;margin:10px 0}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--muted);margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}
+.note{color:var(--muted);font-size:14px}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:14px}
+@media (max-width:640px){nav a{margin-left:10px;font-size:13px}section{padding:24px 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="#top">Free Best Router</a>
+<nav><a href="#demo">Demo</a><a href="#install">Install</a><a href="#how">How it works</a><a href="#providers">Providers</a><a href="#clients">Clients</a><a href="#docs">Docs</a><a href="https://github.com/MajidAsghariTabrizi/free-best-router" rel="noopener">GitHub</a></nav>
+</div></header>
+<main id="top">
+<div class="wrap hero">
+<div class="eyebrow">Self-hosted · OpenAI-compatible · free-only by default</div>
+<h1>One OpenAI-compatible endpoint for free AI models, with automatic fallback.</h1>
+<p class="lead">When a free model hits a rate limit or goes down, the router tries another healthy free route while your app keeps the same base URL and model id. No paid fallback unless you explicitly opt in.</p>
+<div class="cta">
+<a class="btn primary" href="#install">Get started</a>
+<a class="btn" href="https://github.com/MajidAsghariTabrizi/free-best-router" rel="noopener">View on GitHub</a>
+<a class="btn" href="https://github.com/MajidAsghariTabrizi/free-best-router/releases/tag/v0.3.1" rel="noopener">v0.3.1 release</a>
+</div>
+<ul class="pills"><li>base URL <code>127.0.0.1:4098/v1</code></li><li>model <code>free-best</code></li><li>Node ≥ 22</li><li>1 dependency (<code>undici</code>)</li><li>zero telemetry</li><li>MIT</li></ul>
+</div>
+<section id="demo"><div class="wrap">
+<h2>See the fallback path in action</h2>
+<p class="note"><span class="tag">SIMULATED</span> Deterministic offline demo: the real router engine and HTTP server with two in-memory fake providers. No API keys, no network — not a live benchmark.</p>
+<img class="demo" src="assets/demo.gif" alt="Animated terminal demo: the top-ranked simulated route returns HTTP 429, enters cooldown, and the same request succeeds on the next free route (x-free-router-model: simsteady/steady:free).">
+<pre><button class="copy" data-copy="node scripts/demo.mjs">copy</button><code>node scripts/demo.mjs     # from a clone; or: npm run demo</code></pre>
+</div></section>
+<section id="install"><div class="wrap">
+<h2>Quick start (under 60 seconds)</h2>
+<pre><button class="copy" data-copy="git clone https://github.com/MajidAsghariTabrizi/free-best-router.git
+cd free-best-router
+npm ci
+npm start">copy</button><code>git clone https://github.com/MajidAsghariTabrizi/free-best-router.git
+cd free-best-router
+npm ci
+npm start</code></pre>
+<p>First boot discovers provider catalogs and runs warm-up probes — wait for <code>GET http://127.0.0.1:4098/health</code> to return <code>{"status":"ok","route":"free-best"}</code>. Add at least one free provider key in <code>.env</code> (or have Ollama / LM Studio running locally) for real requests. <code>free-best-router demo</code> and <code>free-best-router doctor</code> work without credentials (or <code>node src/cli.mjs demo</code> from a clone).</p>
+<div class="grid">
+<div class="card"><h3>1 · One endpoint</h3><p>Your client talks to <code>http://127.0.0.1:4098/v1</code> with model <code>free-best</code> — any OpenAI-compatible SDK or coding agent.</p></div>
+<div class="card"><h3>2 · Free-only by policy</h3><p><code>freeOnly: true</code>, <code>paidFallback: false</code>. A route that is not free is excluded; the router will not silently move you to a paid model.</p></div>
+<div class="card"><h3>3 · Automatic fallback</h3><p>429, 5xx, timeouts and bad finishes cool that route down and the next healthy candidate is tried in the same request (up to 4 attempts by default).</p></div>
+</div>
+</div></section>
+<section id="how"><div class="wrap">
+<h2>How routing works</h2>
+<p>Discover each provider's free catalog → normalize → free-only and capability filters → rank on capability fit, measured reliability (Wilson lower bound + time decay), coding/tool quality, context fit and latency → attempt → record outcome and cool down failures. Headers report the result: <code>x-free-router-model</code>, <code>x-free-router-route</code>, and <code>x-free-router-pinned</code> when a session is pinned.</p>
+<h3>Session pinning (opt-in)</h3>
+<p>Requests carrying <code>x-free-router-session</code> stay on the concrete <code>provider/model</code> that last succeeded while it passes the normal filters — good for prompt-cache affinity in multi-turn coding sessions. A successful failover re-pins; idle pins expire after 30 minutes. <a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/fallback-429.md" rel="noopener">Read: automatic fallback after HTTP 429 →</a></p>
+</div></section>
+<section id="providers"><div class="wrap">
+<h2>Providers and evidence</h2>
+<p>Adapters exist for OpenRouter, OpenCode/Zen, Groq, Cerebras, Mistral, DeepSeek (paid; excluded), FreeAI (opt-in, ships disabled) and local Ollama/LM Studio. Compatibility labels are evidence-based — <strong>Mock-tested</strong> only where adapter-specific mocked tests exist (FreeAI), otherwise <strong>Unverified</strong> until evidence is recorded. There are no live provider benchmarks claimed here.</p>
+<p class="note">Provider matrix: <a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/compatibility.md" rel="noopener">docs/compatibility.md</a> · onboarding: <a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/provider-onboarding.md" rel="noopener">docs/provider-onboarding.md</a></p>
+</div></section>
+<section id="clients"><div class="wrap">
+<h2>Works with your clients</h2>
+<div class="grid">
+<div class="card"><h3>OpenCode</h3><p>v2 (<code>providers.&lt;id&gt;</code>) and CLI 1.x (<code>provider.&lt;id&gt;</code>) configs, verified end-to-end against the router with a simulated provider. <a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/opencode.md" rel="noopener">Guide →</a></p></div>
+<div class="card"><h3>AnythingLLM</h3><p>Use the <em>OpenAI (Generic)</em> LLM provider with the router base URL and model <code>free-best</code>. <a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/anythingllm.md" rel="noopener">Guide →</a></p></div>
+<div class="card"><h3>Cline · Aider · DSH</h3><p>Setup examples for Cline, Aider and DeepSeek Harness live in <code>examples/</code>. <a href="https://github.com/MajidAsghariTabrizi/free-best-router/tree/main/examples" rel="noopener">Examples →</a></p></div>
+</div>
+</div></section>
+<section id="docs"><div class="wrap">
+<h2>Documentation</h2>
+<div class="grid">
+<div class="card"><a href="https://github.com/MajidAsghariTabrizi/free-best-router#readme" rel="noopener"><strong>README</strong></a><p>Quick start, API, headers, configuration, troubleshooting.</p></div>
+<div class="card"><a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/fallback-429.md" rel="noopener"><strong>Fallback after HTTP 429</strong></a><p>Cooldowns, retries, headers and a deterministic demo.</p></div>
+<div class="card"><a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/opencode.md" rel="noopener"><strong>OpenCode guide</strong></a><p>Config for OpenCode v2 and CLI 1.x, troubleshooting, limits.</p></div>
+<div class="card"><a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/demo.md" rel="noopener"><strong>Demo</strong></a><p>What the simulated demo shows and what is real vs simulated.</p></div>
+<div class="card"><a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/architecture.md" rel="noopener"><strong>Architecture</strong></a><p>Scoring math, state machines, routing pipeline.</p></div>
+<div class="card"><a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/CONTRIBUTING.md" rel="noopener"><strong>Contributing</strong></a><p>Add a provider adapter, a test or a docs example.</p></div>
+</div>
+</div></section>
+<section id="privacy"><div class="wrap">
+<h2>Privacy and honest limits</h2>
+<ul>
+<li><strong>Self-hosted, zero telemetry.</strong> No account, no phone-home analytics; your provider keys stay in your environment.</li>
+<li><strong>Prompts go to upstream providers.</strong> The router forwards prompts, context and tool results to the free-tier providers you configure; fallback can send the same prompt to another configured provider. Check each provider's data/training policy (FreeAI is labelled provider-dependent; some upstream providers may train on prompts).</li>
+<li><strong>No inbound auth.</strong> The router does not validate the inbound Authorization header — bind it to <code>127.0.0.1</code> or a trusted network; see <a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/SECURITY.md" rel="noopener">SECURITY.md</a>.</li>
+<li><strong>No live claims.</strong> The tests are offline (89 tests); the demo and OpenCode verifications use simulated providers. Free-tier latency, rate limits and availability vary.</li>
+<li><strong>Free-only policy.</strong> FreeAI is opt-in and ships disabled; paid providers are excluded by default.</li>
+</ul>
+<p class="note">Project status: early-stage open-source project (MIT). No partnerships with inference providers are implied.</p>
+</div></section>
+<footer><div class="wrap">
+<p><strong>Free Best Router</strong> · <a href="https://github.com/MajidAsghariTabrizi/free-best-router" rel="noopener">GitHub</a> · <a href="https://github.com/MajidAsghariTabrizi/free-best-router/releases" rel="noopener">Releases</a> · <a href="https://github.com/MajidAsghariTabrizi/free-best-router/issues" rel="noopener">Issues</a> · MIT License · Built by Majid Asghari Tabrizi</p>
+</div></footer>
+<script>
+document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){var t=b.getAttribute('data-copy');navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){b.textContent='copied';setTimeout(function(){b.textContent='copy'},1500);},function(){b.textContent='select & copy';});});});
+</script>
+</main>
+</body>
+</html>
