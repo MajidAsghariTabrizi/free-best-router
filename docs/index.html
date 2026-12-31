@@ -97,6 +97,8 @@ npm start</code></pre>
 <div class="grid">
 <div class="card"><h3>OpenCode</h3><p>v2 (<code>providers.&lt;id&gt;</code>) and CLI 1.x (<code>provider.&lt;id&gt;</code>) configs, verified end-to-end against the router with a simulated provider. <a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/opencode.md" rel="noopener">Guide →</a></p></div>
 <div class="card"><h3>AnythingLLM</h3><p>Use the <em>OpenAI (Generic)</em> LLM provider with the router base URL and model <code>free-best</code>. <a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/anythingllm.md" rel="noopener">Guide →</a></p></div>
+<div class="card"><h3>Local Deep Research</h3><p>Use the <em>OpenAI-Compatible Endpoint</em> provider with <code>LDR_LLM_OPENAI_ENDPOINT_URL</code>. Note: the router forwards to cloud providers, so LDR's local-only modes do not apply. <a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/local-deep-research.md" rel="noopener">Guide →</a></p></div>
+<div class="card"><h3>New API</h3><p>Add an OpenAI channel with base URL <code>http://127.0.0.1:4098</code> (no <code>/v1</code>) and model <code>free-best</code>. <a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/new-api.md" rel="noopener">Guide →</a></p></div>
 <div class="card"><h3>Cline · Aider · DSH</h3><p>Setup examples for Cline, Aider and DeepSeek Harness live in <code>examples/</code>. <a href="https://github.com/MajidAsghariTabrizi/free-best-router/tree/main/examples" rel="noopener">Examples →</a></p></div>
 </div>
 </div></section>
@@ -107,6 +109,9 @@ npm start</code></pre>
 <div class="card"><a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/fallback-429.md" rel="noopener"><strong>Fallback after HTTP 429</strong></a><p>Cooldowns, retries, headers and a deterministic demo.</p></div>
 <div class="card"><a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/opencode.md" rel="noopener"><strong>OpenCode guide</strong></a><p>Config for OpenCode v2 and CLI 1.x, troubleshooting, limits.</p></div>
 <div class="card"><a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/demo.md" rel="noopener"><strong>Demo</strong></a><p>What the simulated demo shows and what is real vs simulated.</p></div>
+<div class="card"><a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/anythingllm.md" rel="noopener"><strong>AnythingLLM guide</strong></a><p>OpenAI (Generic) provider fields, Docker caveat, limits.</p></div>
+<div class="card"><a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/local-deep-research.md" rel="noopener"><strong>Local Deep Research guide</strong></a><p>OpenAI-Compatible Endpoint env vars and privacy caveat.</p></div>
+<div class="card"><a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/new-api.md" rel="noopener"><strong>New API guide</strong></a><p>Upstream channel setup, base URL rule, limits.</p></div>
 <div class="card"><a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/docs/architecture.md" rel="noopener"><strong>Architecture</strong></a><p>Scoring math, state machines, routing pipeline.</p></div>
 <div class="card"><a href="https://github.com/MajidAsghariTabrizi/free-best-router/blob/main/CONTRIBUTING.md" rel="noopener"><strong>Contributing</strong></a><p>Add a provider adapter, a test or a docs example.</p></div>
 </div>

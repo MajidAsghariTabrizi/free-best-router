@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://majidasgharitabrizi.github.io/free-best-router/sitemap.xml

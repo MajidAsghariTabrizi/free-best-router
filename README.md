@@ -385,6 +385,8 @@ Returns the current winner, top 10 ranked candidates, every provider's health st
 - [`docs/demo.md`](docs/demo.md) - deterministic simulated fallback demo (`node scripts/demo.mjs`)
 - [`docs/fallback-429.md`](docs/fallback-429.md) - what happens on HTTP 429 / 5xx / timeouts: fallback, cooldowns, `Retry-After`
 - [`docs/anythingllm.md`](docs/anythingllm.md) - using the router with AnythingLLM's OpenAI (Generic) LLM provider
+- [`docs/local-deep-research.md`](docs/local-deep-research.md) - using Local Deep Research's OpenAI-Compatible Endpoint provider (and the local-only caveat)
+- [`docs/new-api.md`](docs/new-api.md) - adding the router as an upstream channel in New API
 - [`SECURITY.md`](SECURITY.md) - vulnerability reporting, security model
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) - contribution workflow, dev setup, code style
 - [`CHANGELOG.md`](CHANGELOG.md) - release history
