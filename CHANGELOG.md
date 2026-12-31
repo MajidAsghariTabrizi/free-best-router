@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-31 - CLI subcommands, landing page, animated demo and client guides
+
+### Added
+
+- `free-best-router` CLI subcommands in `src/cli.mjs` (the package `bin` now points there): `demo` (deterministic offline fallback demo), `doctor` (Node, `config.json`, port, env-name and local-endpoint checks; prints env names/states only, never values), `start`, plus `--help` and `--version`. New `npm run demo` and `npm run doctor` scripts; `scripts/demo.mjs` is included in the npm tarball. (#19)
+- OpenCode v2.4.3 verified end to end with the v2 `providers.<id>` config shape against the router and a simulated upstream (alongside the existing CLI 1.19.6 verification); `docs/opencode.md` updated. (#19)
+- Public landing page at https://majidasgharitabrizi.github.io/free-best-router/ (`docs/index.html`, GitHub Pages from `main` `/docs`, `.nojekyll`, `sitemap.xml`, `robots.txt`): hero, quick start with copy buttons, how routing works, provider evidence, clients, docs, privacy and honest limits. (#20, #21)
+- Animated terminal demo `docs/assets/demo.gif` rendered from the real `node scripts/demo.mjs` output by `scripts/render-demo-gif.py` (dev-only Pillow helper); README embeds it with the static SVG kept as fallback. (#20)
+- Guides: AnythingLLM OpenAI (Generic) provider (`docs/anythingllm.md`), automatic fallback after HTTP 429/5xx/timeouts (`docs/fallback-429.md`), Local Deep Research (`docs/local-deep-research.md`) and New API (`docs/new-api.md`). (#20, #21)
+
 ## [0.3.1] - 2026-12-30 - Non-stream Content-Length fix, demo and OpenCode guide
 
 ### Fixed
