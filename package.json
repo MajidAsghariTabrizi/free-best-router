@@ -1,6 +1,6 @@
 {
   "name": "free-best-router",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Open-source intelligent router for free AI models. One OpenAI-compatible endpoint that automatically finds and routes to the best available free model across OpenRouter, OpenCode/Zen, Groq, Cerebras, Mistral, DeepSeek, and local inference servers.",
   "type": "module",
   "private": false,
@@ -67,5 +67,5 @@
   "bugs": {
     "url": "https://github.com/MajidAsghariTabrizi/free-best-router/issues"
   },
-  "homepage": "https://github.com/MajidAsghariTabrizi/free-best-router#readme"
+  "homepage": "https://majidasgharitabrizi.github.io/free-best-router/"
 }

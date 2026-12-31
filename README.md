@@ -4,7 +4,7 @@
 
 When an upstream model hits a rate limit, the router can try another healthy route while your app keeps the same API endpoint. When a request succeeds, inspect the response headers to see which model served it.
 
-[Run it locally](#quick-start-60-seconds) · [Demo (simulated)](#demo-simulated) · [Website](https://majidasgharitabrizi.github.io/free-best-router/) · [OpenCode guide](docs/opencode.md) · [Provider compatibility](docs/compatibility.md) · [Read the v0.3.1 release](https://github.com/MajidAsghariTabrizi/free-best-router/releases/tag/v0.3.1)
+[Run it locally](#quick-start-60-seconds) · [Demo (simulated)](#demo-simulated) · [Website](https://majidasgharitabrizi.github.io/free-best-router/) · [OpenCode guide](docs/opencode.md) · [Provider compatibility](docs/compatibility.md) · [Read the v0.3.2 release](https://github.com/MajidAsghariTabrizi/free-best-router/releases/tag/v0.3.2)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node >= 22](https://img.shields.io/badge/node-%E2%89%A522-339933)](https://nodejs.org)
